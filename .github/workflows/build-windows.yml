@@ -1,0 +1,68 @@
+name: Build SyncPlay PC (Windows)
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write        # only used to attach the zip to a release when you push a tag like v1.0
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # mpv (plays video/audio) and ffmpeg (takes the sound out of videos) are packed INTO the app,
+      # so nobody has to install anything.
+      - name: Download ffmpeg
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg_x
+          New-Item -ItemType Directory -Force tools/ffmpeg | Out-Null
+          Copy-Item ffmpeg_x/*/bin/ffmpeg.exe tools/ffmpeg/
+          Copy-Item ffmpeg_x/*/bin/ffprobe.exe tools/ffmpeg/
+          if (-not (Test-Path tools/ffmpeg/ffmpeg.exe)) { throw "ffmpeg.exe not found" }
+
+      - name: Download mpv
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo shinchiro/mpv-winbuild-cmake --pattern "mpv-x86_64-2*.7z" --dir mpv_dl
+          New-Item -ItemType Directory -Force tools/mpv | Out-Null
+          7z x (Get-ChildItem mpv_dl/*.7z | Select-Object -First 1).FullName -otools/mpv -y | Out-Null
+          if (-not (Test-Path tools/mpv/mpv.exe)) { throw "mpv.exe not found" }
+
+      - name: Self-test (3 simulated PCs with wrong clocks must start together)
+        shell: pwsh
+        run: |
+          $env:PATH = "$PWD\tools\ffmpeg;$env:PATH"
+          python test_local.py
+
+      - name: Build the app
+        shell: pwsh
+        run: |
+          pip install pyinstaller
+          pyinstaller --noconfirm --windowed --name SyncPlay app.py
+          Copy-Item -Recurse tools dist/SyncPlay/tools
+          Compress-Archive -Path dist/SyncPlay -DestinationPath SyncPlay-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SyncPlay-windows
+          path: SyncPlay-windows.zip
+
+      - name: Attach to the release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SyncPlay-windows.zip

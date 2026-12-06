@@ -1,0 +1,5 @@
+# No Python packages needed (standard library only).
+# External programs (must be installed):
+#   mpv     - plays the video/audio     (Windows: winget install mpv     | Mac: brew install mpv | Linux: apt install mpv)
+#   ffmpeg  - extracts audio from video (Windows: winget install ffmpeg  | Mac: brew install ffmpeg | Linux: apt install ffmpeg)
+# Python 3.9 or newer, with tkinter (included in the normal Windows/Mac installers).
