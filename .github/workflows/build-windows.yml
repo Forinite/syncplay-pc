@@ -52,17 +52,17 @@ jobs:
         shell: pwsh
         run: |
           pip install pyinstaller
-          pyinstaller --noconfirm --windowed --name SyncPlay app.py
-          Copy-Item -Recurse tools dist/SyncPlay/tools
-          Compress-Archive -Path dist/SyncPlay -DestinationPath SyncPlay-windows.zip
+          pyinstaller --noconfirm --windowed --name echo app.py
+          Copy-Item -Recurse tools dist/echo/tools
+          Compress-Archive -Path dist/echo -DestinationPath echo-windows.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SyncPlay-windows
-          path: SyncPlay-windows.zip
+          name: echo-windows
+          path: echo-windows.zip
 
       - name: Attach to the release (tags only)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: SyncPlay-windows.zip
+          files: echo-windows.zip

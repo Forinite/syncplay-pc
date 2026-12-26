@@ -7,12 +7,12 @@ A video is shown only on the device that sends it.
 ## Get the app (built by GitHub, nothing to install)
 1. Put this folder in a GitHub repository (the folder with `app.py` and `.github` must be the root of the repo).
 2. Push it. Open the **Actions** tab, wait for "Build SyncPlay PC (Windows)" to finish (about 5 minutes).
-3. Open the finished run and download **SyncPlay-windows** from "Artifacts". Unzip it anywhere and run `SyncPlay.exe`.
+3. Open the finished run and download **echo-windows** from "Artifacts". Unzip it anywhere and run `echo.exe`.
    (mpv and ffmpeg are packed inside the zip.)
 4. Windows may say "Windows protected your PC" because the app is not signed: click **More info**, then **Run anyway**.
    It may also ask to allow the app on private networks: allow it.
 
-To publish a download link, push a tag such as `v1.0` (`git tag v1.0 && git push --tags`): the zip is then
+To publish a download link, push a tag such as `v1.0` (`git tag v1.0 && git push --tags`): the zip (echo-windows.zip) is then
 attached to a GitHub Release. The build also runs a self-test first (three simulated PCs with wrong clocks must
 start within 30 ms of each other); if the test fails, no app is produced.
 

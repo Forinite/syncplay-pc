@@ -149,7 +149,7 @@ class MpvPlayer(Player):
                 "--input-ipc-server=" + self.path]
         if x.local_media:
             if x.local_video:
-                args += ["--force-window=yes", "--title=SyncPlay: " + x.name]
+                args += ["--force-window=yes", "--title=echo: " + x.name]
             else:
                 args += ["--no-video", "--force-window=no"]
             args.append(x.local_media)

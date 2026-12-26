@@ -7,6 +7,8 @@ from core import Node
 from media import AUDIO_OK, VIDEO_EXT, FakePlayer, MpvPlayer, find_tool
 from origin import prepare_origin
 
+APP_NAME = "echo"  # the name shown in the window title, header and pop-ups
+
 MPV = find_tool("mpv")
 FFMPEG = find_tool("ffmpeg")
 
@@ -20,12 +22,12 @@ class App:
         self.root = root
         self.node = None
         self.busy_text = ""
-        root.title("SyncPlay")
+        root.title(APP_NAME)
         root.geometry("640x760")
         f = tk.Frame(root, padx=12, pady=10)
         f.pack(fill="both", expand=True)
 
-        tk.Label(f, text="SyncPlay", font=("Segoe UI", 20, "bold"), fg="#2563EB").pack(anchor="w")
+        tk.Label(f, text=APP_NAME, font=("Segoe UI", 20, "bold"), fg="#2563EB").pack(anchor="w")
         tools = "mpv: %s    ffmpeg: %s" % ("found" if MPV else "MISSING (cannot play)", "found" if FFMPEG else "MISSING (cannot extract audio from videos)")
         tk.Label(f, text=tools, fg="#B91C1C" if not (MPV and FFMPEG) else "#047857").pack(anchor="w")
 
@@ -79,12 +81,12 @@ class App:
 
     def connect(self):
         if not self.node:
-            return messagebox.showinfo("SyncPlay", "Start the session first.")
+            return messagebox.showinfo(APP_NAME, "Start the session first.")
         try:
             host, port = self.conn.get().strip().rsplit(":", 1)
             self.node.connect_to(host.strip(), int(port))
         except ValueError:
-            messagebox.showerror("SyncPlay", "Type the address as  192.168.1.20:45000")
+            messagebox.showerror(APP_NAME, "Type the address as  192.168.1.20:45000")
 
     def set_offset(self):
         try:
@@ -95,7 +97,7 @@ class App:
 
     def send_file(self):
         if not self.node or not self.node.links:
-            return messagebox.showinfo("SyncPlay", "Start the session and link at least one device first.")
+            return messagebox.showinfo(APP_NAME, "Start the session and link at least one device first.")
         exts = " ".join("*" + e for e in sorted(VIDEO_EXT | AUDIO_OK))
         path = filedialog.askopenfilename(filetypes=[("Video or audio", exts), ("All files", "*.*")])
         if not path:
@@ -108,7 +110,7 @@ class App:
                 prepare_origin(self.node, path, progress=lambda p: setattr(self, "busy_text", "Extracting the audio from the video: %d%%" % p))
             except Exception as e:
                 msg = str(e)
-                self.root.after(0, lambda: messagebox.showerror("SyncPlay", msg))
+                self.root.after(0, lambda: messagebox.showerror(APP_NAME, msg))
             self.busy_text = ""
             self.root.after(0, lambda: self.send_btn.config(state="normal"))
         threading.Thread(target=work, daemon=True).start()
